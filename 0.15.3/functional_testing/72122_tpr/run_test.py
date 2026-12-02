@@ -8,12 +8,20 @@ from pathlib import Path
 from urllib.parse import quote
 from urllib.request import urlopen
 
+from jade.config.atlas_config import PlotConfig, PlotType
+
+# JADE selects Agg on import; restore the notebook's display backend.
+_backend = plt.get_backend()
+from jade.post.plotter import CEPlot, COLORS as JADE_COLORS
+plt.switch_backend(_backend)
+
 # %%
+OpenMC_version = "0.16.0"
 TALLY = "FNG-HCPB_H3 Tritium activity Pellet"
 LIBRARY_CODE = {
-    "Experiment": "_exp_-_exp_",
-    "MCNP": "_mcnp_-_FENDL 3.2c_",
-    "OpenMC": "_openmc_-_FENDL 3.2c_",
+    "Experiment": "ROOT/_exp_-_exp_",
+    "MCNP": "ROOT/_mcnp_-_FENDL 3.2c_",
+    "OpenMC": "openmc_archive/"+OpenMC_version+"/_openmc_-_FENDL 3.2c_",
 }
 
 COMPARISONS = {
@@ -25,7 +33,7 @@ T_LIMIT = 1.95
 
 COLORS = {"Experiment": "black", "MCNP": "tab:blue", "OpenMC": "tab:red"}
 
-JADE_RAW_RESULTS_URL = "https://raw.githubusercontent.com/JADE-V-V/JADE-RAW-RESULTS/main/ROOT/"
+JADE_RAW_RESULTS_URL = "https://raw.githubusercontent.com/JADE-V-V/JADE-RAW-RESULTS/main/"
 
 # %%
 def align_results(results):
@@ -59,42 +67,37 @@ def load_results(cache_dir=".cache"):
 
 # %%
 def plot_tallies(results):
-    """Plot response and calculation/experiment ratios at each distance."""
+    """Plot responses with JADE's calculation/experiment comparisons."""
     figures = []
     for distance in results["Experiment"].index.unique("Distance"):
-        experiment = results["Experiment"].loc[distance]
-        pellets = experiment.index
-        fig, (response_ax, ratio_ax) = plt.subplots(
-            2, 1, figsize=(8, 6), sharex=True,
-            gridspec_kw={"height_ratios": [3, 1]},
+        data = [
+            (label, results[label].loc[distance].reset_index())
+            for label in LIBRARY_CODE
+        ]
+        config = PlotConfig(
+            name=TALLY, results=[TALLY], plot_type=PlotType.CE,
+            title=f"{TALLY} - Distance: {distance:g} cm",
+            x_label="Pellet number", y_labels=["Activity [Bq/g]"],
+            x="Pellet", y="Value", plot_args={"style": "point"},
         )
-        for label, frame in results.items():
-            data = frame.loc[distance]
+        fig, (ratio_ax,) = CEPlot(config, data).plot()[0]
+        fig.set_size_inches(8, 6)
+        grid = fig.add_gridspec(2, 1, height_ratios=[3, 1])
+        ratio_ax.set_subplotspec(grid[1])
+        response_ax = fig.add_subplot(grid[0], sharex=ratio_ax)
+        for label, frame in data:
             response_ax.errorbar(
-                pellets, data["Value"], yerr=data["Value"] * data["Error"],
+                frame["Pellet"], frame["Value"],
+                yerr=frame["Value"] * frame["Error"],
                 marker="o", capsize=3, color=COLORS[label], label=label,
             )
-            if label != "Experiment":
-                ratio = data["Value"] / experiment["Value"]
-                uncertainty = ratio * np.sqrt(
-                    data["Error"] ** 2 + experiment["Error"] ** 2
-                )
-                ratio_ax.errorbar(
-                    pellets, ratio, yerr=uncertainty,
-                    marker="o", capsize=3, color=COLORS[label], label=label,
-                )
-        response_ax.set(
-            # yscale="log", 
-            ylabel="Activity [Bq/g]",
-            title=f"{TALLY} - Distance: {distance:g} cm",
-        )
-        ratio_ax.axhline(1, color="black", linestyle="--", linewidth=1)
-        ratio_ax.set(ylabel="C/E", xlabel="Pellet number", xticks=pellets)
-        for ax in (response_ax, ratio_ax):
-            ax.grid(True, which="both", alpha=0.3)
-            ax.legend()
-        fig.tight_layout()
-        plt.savefig(f"72122_{TALLY}_distance_{distance:g}.png".replace(" ", "_"))
+        response_ax.set_ylabel("Activity [Bq/g]")
+        response_ax.grid(True, which="both", alpha=0.3)
+        response_ax.legend()
+        response_ax.tick_params(labelbottom=False)
+        ratio_ax.set_xticks(data[0][1]["Pellet"])
+        fig.subplots_adjust(hspace=0.1, top=0.87, bottom=0.12)
+        fig.savefig(f"72122_{TALLY}_distance_{distance:g}.png".replace(" ", "_"))
         figures.append(fig)
     return figures
 
