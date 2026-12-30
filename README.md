@@ -47,7 +47,7 @@ procedure, including:
 | 7.2.1.2.1 | Nuclear Heat | TBD
 | 7.2.1.2.2 | Tritium Production | Done
 | 7.2.1.2.3 | Dose - SDDR | TBD
-| 7.2.1.2.4 | Helium Production | TBD
+| 7.2.1.2.4 | Helium Production | Done
 | 7.2.1.2.5 | DPA | TBD
 | 7.2.2.1   | Statistical error | Done
 | 7.2.2.2   | Statistical error with weight windows | Done 
@@ -57,7 +57,7 @@ procedure, including:
 
 Additionally, a report folder is included.
 
-The first routine to retrieve JADE results and post-process them has been developed - Tritium Production. Python script retrieves data from JADE-RAW and post processes it.
+The first routine to retrieve JADE results and post-process them has been developed - Tritium Production. Python script retrieves data from JADE-RAW and post processes it. Helium Produciton uses the same workflow to retrieve the data.
 
 
 ## Repository Structure
