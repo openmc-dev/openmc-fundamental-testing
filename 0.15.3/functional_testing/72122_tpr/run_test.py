@@ -9,13 +9,9 @@ from urllib.parse import quote
 from urllib.request import urlopen
 
 from jade.config.atlas_config import PlotConfig, PlotType
-
-# JADE selects Agg on import; restore the notebook's display backend.
-_backend = plt.get_backend()
 from jade.post.plotter import CEPlot, COLORS as JADE_COLORS
-plt.switch_backend(_backend)
 
-# %%
+
 OpenMC_version = "0.16.0"
 TALLY = "FNG-HCPB_H3 Tritium activity Pellet"
 LIBRARY_CODE = {
@@ -35,18 +31,17 @@ COLORS = {"Experiment": "black", "MCNP": "tab:blue", "OpenMC": "tab:red"}
 
 JADE_RAW_RESULTS_URL = "https://raw.githubusercontent.com/JADE-V-V/JADE-RAW-RESULTS/main/"
 
-# %%
+
 def align_results(results):
     """Align datasets by distance and pellet, not CSV row order."""
-    aligned = {}
-    for label in LIBRARY_CODE:
-        frame = results[label][["Distance", "Pellet", "Value", "Error"]].copy()
-        aligned[label] = frame.set_index(
-            ["Distance", "Pellet"]
-        ).sort_index()
-    return aligned
+    return {
+        label: results[label]
+        .set_index(["Distance", "Pellet"])[["Value", "Error"]]
+        .sort_index()
+        for label in LIBRARY_CODE
+    }
 
-# %%
+
 def load_results(cache_dir=".cache"):
     """Download files for each library and tally if not already present."""
     results = {}
@@ -81,6 +76,7 @@ def plot_tallies(results):
             x="Pellet", y="Value", plot_args={"style": "point"},
         )
         fig, (ratio_ax,) = CEPlot(config, data).plot()[0]
+        ratio_ax.legend(loc="best")
         fig.set_size_inches(8, 6)
         grid = fig.add_gridspec(2, 1, height_ratios=[3, 1])
         ratio_ax.set_subplotspec(grid[1])
@@ -97,11 +93,10 @@ def plot_tallies(results):
         response_ax.tick_params(labelbottom=False)
         ratio_ax.set_xticks(data[0][1]["Pellet"])
         fig.subplots_adjust(hspace=0.1, top=0.87, bottom=0.12)
-        fig.savefig(f"72122_{TALLY}_distance_{distance:g}.png".replace(" ", "_"))
+        fig.savefig(f"72122_{TALLY}_distance_{distance:g}.png".replace(" ", "_"), bbox_inches="tight")
         figures.append(fig)
     return figures
 
-# %%
 def t_test_calc(results):
     """Compare pellets and append the mean absolute pellet t at each distance."""
     tables = []
@@ -134,7 +129,6 @@ def t_test_calc(results):
         tables.append(table)
     return pd.concat(tables, ignore_index=True)
 
-# %%
 def plot_t_heatmap(details, comparison="OpenMC-EXP t", pass_fail=False):
     """Plot absolute pellet t statistics and their descriptive mean."""
     pellets = details["Pellet"].drop_duplicates().tolist()
@@ -163,20 +157,16 @@ def plot_t_heatmap(details, comparison="OpenMC-EXP t", pass_fail=False):
     plt.savefig(f"72122_{comparison}_heatmap.png".replace(" ", "_"))
     return fig
 
-# %%
 results = load_results(cache_dir=Path.cwd())
 
-# %%
 plot_tallies(results)
 
-# %%
 details = t_test_calc(results)
 
 for pass_fail in (False, True):
     for comparison in COMPARISONS:
         plot_t_heatmap(details, f"{comparison} t", pass_fail=pass_fail)
 
-# %%
 # PASS only when every distance's OpenMC-MCNP t is below T_LIMIT.
 average_t = details.loc[details["Pellet"] == "Average", "OpenMC-MCNP t"]
 overall_pass = bool(
@@ -189,5 +179,4 @@ print(result)
 
 if not overall_pass:
     raise SystemExit(1)
-
 

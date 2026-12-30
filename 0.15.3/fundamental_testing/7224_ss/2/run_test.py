@@ -1,4 +1,3 @@
-# %%
 import pathlib
 
 import numpy as np
@@ -38,7 +37,6 @@ y_dist = openmc.stats.Discrete([0.0], [1.0])
 z_dist = openmc.stats.Discrete([-Z_HALF + 0.001], [1.0])
 spatial_dist = openmc.stats.CartesianIndependent(x_dist, y_dist, z_dist)
 
-# %%
 openmc.reset_auto_ids()
 
 x_min_surf = openmc.XPlane(X_MIN, boundary_type='vacuum')
@@ -53,7 +51,6 @@ vacuum_cell = openmc.Cell(name='vacuum', region=region)
 universe = openmc.Universe(cells=[vacuum_cell])
 geometry = openmc.Geometry(universe)
 
-# %%
 source = openmc.IndependentSource(
     space=spatial_dist,
     energy=openmc.stats.Discrete([14.0e6], [1.0]),
@@ -62,7 +59,6 @@ source = openmc.IndependentSource(
     strength=1.0
 )
 
-# %%
 mesh = openmc.RegularMesh()
 mesh.dimension = [N_X_BINS, 1, 1]
 mesh.lower_left = [X_MIN, -Y_HALF, -Z_HALF]
@@ -74,7 +70,6 @@ position_tally.scores = ['flux']
 position_tally.higher_moments = True
 tallies = openmc.Tallies([position_tally])
 
-# %%
 PARTICLES_PER_BATCH = 10000
 N_BATCHES = 100
 TOTAL_PARTICLES = PARTICLES_PER_BATCH * N_BATCHES
@@ -87,14 +82,11 @@ settings.seed = 123
 settings.source = source
 settings.output = {'tallies': False}
 
-# %%
 model = openmc.Model(geometry=geometry, settings=settings, tallies=tallies)
 model.export_to_model_xml(path=RUN_DIR)
 
-# %%
 sp_path = model.run(cwd=RUN_DIR, output=False)
 
-# %%
 with openmc.StatePoint(sp_path) as sp:
     tally = sp.get_tally(name='position_profile')
     tally_mean = tally.mean.flatten()
@@ -110,14 +102,16 @@ total_flux = x_profile_mean.sum()
 measured_pdf = x_profile_mean / (total_flux * x_bin_widths)
 measured_pdf_std = x_profile_std / (total_flux * x_bin_widths)
 
-# %%
-expected_pdf = triangular_pdf(x_bin_centers, X_MIN, X_PEAK, X_MAX)
 observed_fractions = x_profile_mean / x_profile_mean.sum()
-expected_fractions = expected_pdf * x_bin_widths
+# Integrate the configured piecewise-linear pdf over each tally bin via a fine-grid CDF
+fine_x = np.linspace(X_MIN, X_MAX, 200001)
+fine_pdf = np.interp(fine_x, source_x_values, source_x_probs)
+fine_cdf = np.concatenate([[0.0], np.cumsum(0.5 * (fine_pdf[1:] + fine_pdf[:-1]) * np.diff(fine_x))])
+expected_fractions = np.diff(np.interp(x_bin_edges, fine_x, fine_cdf))
 expected_fractions /= expected_fractions.sum()
+expected_pdf = expected_fractions / x_bin_widths
 eff_sample_size = TOTAL_PARTICLES
 
-# %%
 z_95 = stats.norm.ppf(0.975)
 ci_lower = measured_pdf - z_95 * measured_pdf_std
 ci_upper = measured_pdf + z_95 * measured_pdf_std
@@ -128,7 +122,6 @@ ci_coverage = within_ci.sum() / n_bins_valid * 100
 CI_PASS_THRESHOLD = 90.0
 ci_test_pass = ci_coverage >= CI_PASS_THRESHOLD
 
-# %%
 min_expected_fraction = 0.001
 valid_bins = expected_fractions > min_expected_fraction
 n_valid_bins = valid_bins.sum()
@@ -143,7 +136,6 @@ dof = n_valid_bins - 1
 chi2_pvalue = 1 - stats.chi2.cdf(chi2_stat, dof)
 chi2_test_pass = chi2_pvalue > ALPHA
 
-# %%
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
 ax = axes[0]
@@ -178,21 +170,18 @@ ax.axhline(5, color='gray', ls=':', lw=1)
 ax.axhline(-5, color='gray', ls=':', lw=1)
 ax.set_xlabel('x position (cm)')
 ax.set_ylabel('Relative difference (%)')
-ax.set_title('Relative Difference (Simulated - Theory) / Theory')
+ax.set_title('Relative Difference')
 ax.grid(True, ls=':', alpha=0.5)
 
 fig.tight_layout()
 plt.savefig('7224_ss_2.png', dpi=150, bbox_inches='tight')
+# plt.show()
 
-# %%
 overall_pass = chi2_test_pass and ci_test_pass
 
-# %%
 result = 'PASS' if overall_pass else 'FAIL'
 with open('results.txt', 'w') as results_file:
     results_file.write(result + '\n')
 
 if not overall_pass:
     raise SystemExit(1)
-
-

@@ -39,6 +39,40 @@ Test method: Compare the calculation results with experiment measurements (The
 positions are POS 4,6,8 in HCPB model), accept the calculation results as correct if
 they conform the acceptance criterial described in section 7.3.
 
+Results: The \href{https://jade-a-nuclear-data-libraries-vv-tool.readthedocs.io/en/latest/benchmarks/experimental.html#fng-helium-cooled-pebble-bed-hcpb-tritium-breeder-module-tbm-mock-up}{FNG-HCPB} benchmark was setup as part of JADE. As mentioned, the results are hosted by the JADE-RAW repository for both OpenMC, MCNP and the experiment. The data is retrieved and the t-test descirbed in section 7.3 is perfromed. Unfortunatelly the t-test between OpenMC and the experiment fails for most positions and pellet numbers. The results are shown in Figure \ref{fig:72122-1}:
+\begin{figure}[H] 
+	\centering 
+	\includegraphics[width=\textwidth]{../functional_testing/72122_tpr/72122_OpenMC-EXP_t_heatmap.png} 
+	\caption{Heatmap indicating the t-test OpenMC versus experiment result for each position and pellet. The PASS/FAIL limit is set to 1.95 as per the qualification document.} 
+	\label{fig:72122-1} 
+\end{figure}
+However, the same trend is observed for MCNP as well as can be seen in Figure \ref{fig:72122-2}.
+\begin{figure}[H] 
+	\centering 
+	\includegraphics[width=\textwidth]{../functional_testing/72122_tpr/72122_MCNP-EXP_t_heatmap.png} 
+	\caption{Heatmap indicating the t-test MCNP versus experiment result for each position and pellet.} 
+	\label{fig:72122-2} 
+\end{figure}
+It can be argued that the results of OpenMC are slighlty closer to the experiment as can be seen for example in the plot of the absolute values and ratios of the tritium activity for position 8 (28.4 cm from the source) in Figure \ref{fig:72122-3} . The results clearly show that OpenMC results are closer to the experiment.
+
+\begin{figure}[H] 
+	\centering 
+	\includegraphics[width=\textwidth]{../functional_testing/72122_tpr/72122_FNG-HCPB_H3_Tritium_activity_Pellet_distance_28.4.png} 
+	\caption{Absolute and relative values of the Tritium activity for MCNP, OpenMC and the experiment (top) and ratio to the experiment (bottom). Results indicate a slightly better match of OpenMC to the experiment.} 
+	\label{fig:72122-3} 
+\end{figure}
+
+It is also interesting to look at the t-test heatmap for OpenMC versus MCNP in Figure \ref{fig:72122-4} which shows statistically significant deviations between the codes. 
+
+\begin{figure}[H] 
+	\centering 
+	\includegraphics[width=\textwidth]{../functional_testing/72122_tpr/72122_OpenMC-MCNP_t_heatmap.png} 
+	\caption{Heatmap indicating the t-test MCNP versus OpenMC result for each position and pellet.} 
+	\label{fig:72122-4} 
+\end{figure}
+
+Even though the t-test fails, it is our opinion that OpenMC performs better than the reference code MCNP. The remaining deviations from the experiment are systematic and do not seem to be code dependant but rather originate from the benchmark.
+
 \subsubsection{7.2.1.2.3 Dose}
 Test case: FNG/dose.
 
@@ -53,6 +87,29 @@ Test case: FNG-BLKT.
 Test method: Compare the calculation results with experiment measurements or the
 results calculated by the reference code (such as MCNP), accept the calculation results
 as correct if they conform the acceptance criterial described in section 7.3.
+
+Results: The ITER qualification document specifies the FNG-BLKT benchmark (NEA-1553/54) for validation of helium production rates. However, the cited reference contains inconsistencies in the benchmark name and identifiers, making the intended experiment ambiguous. We therefore selected the FNG-SS (NEA-1553/69) benchmark, which provides experimental measurements of alpha-producing reaction rates in aluminium, as an alternative or rather the best option for validating helium production caluclations
+
+The \href{https://jade-a-nuclear-data-libraries-vv-tool.readthedocs.io/en/latest/benchmarks/experimental.html#fng-stainless-steel-fng-ss}{FNG-SS} benchmark was setup as part of JADE. Like the other functional tests, the results for this one are hosted by the JADE-RAW repository. The data is retrieved and the t-test descirbed in section 7.3 is perfromed. 
+
+Unfortunatelly the t-tests between OpenMC, MCNP and the experiment fail for most positions. The results are shown in Figure \ref{fig:72124-1}:
+\begin{figure}[H] 
+	\centering 
+	\includegraphics[width=\textwidth]{../functional_testing/72124_hpr/72124_FNG-SS_Al_Reaction_rate_t_heatmap_pass_fail.png} 
+	\caption{Heatmap indicating the t-test between OpenMC, MCNP and the experiment for each position. The PASS/FAIL limit is set to 1.95 as per the qualification document.} 
+	\label{fig:72124-1} 
+\end{figure}
+
+Like the previous experiments, it can be argued that the results of OpenMC are slighlty closer to the experiment as can be seen in the plot of the absolute values and ratios of the $^{27}$Al(n,$\alpha$)$^{24}$Na reaction in Figure \ref{fig:72124-2} . The results clearly show that OpenMC results are closer to the experiment.
+
+\begin{figure}[H] 
+	\centering 
+	\includegraphics[width=\textwidth]{../functional_testing/72124_hpr/72124_FNG-SS_Al_Reaction_rate.png} 
+	\caption{Absolute and relative values of the $^{27}$Al(n,$\alpha$)$^{24}$Na reaction rate for MCNP, OpenMC and the experiment (top) and ratio to the experiment (bottom). Results indicate a slightly better match of OpenMC to the experiment.} 
+	\label{fig:72124-2} 
+\end{figure}
+
+Even though the t-test fails, it is our opinion that OpenMC performs better than the reference code MCNP. The remaining deviations from the experiment are systematic and do not seem to be code dependant but rather originate from the benchmark.
 
 \subsubsection{7.2.1.2.5 DPA}
 Test case: DT-FW. \textit{Model could not be provided by the IO or retrieved from anywhere. The IO agreed C-model can be used.}

@@ -8,9 +8,6 @@ from scipy import stats
 import openmc
 import openmc.stats
 
-# Nuclear data path - adjust as needed
-# openmc.config['cross_sections'] = '/mnt/d/xs/openmc/endfb-vii.1-hdf5/cross_sections.xml'
-
 RUN_DIR = pathlib.Path('test_source_energy_outputs')
 RUN_DIR.mkdir(exist_ok=True)
 
@@ -112,10 +109,18 @@ measured_pdf = tally_mean / (total_current * tally_bin_widths)
 measured_pdf_std = tally_std / (total_current * tally_bin_widths)
 
 # %%
-expected_pdf = triangular_pdf(tally_bin_centers, E_MIN, E_PEAK, E_MAX)
+source_widths = np.diff(source_energies)
+source_total = np.sum(source_probs * source_widths)
 
-expected_probs = expected_pdf * tally_bin_widths
-expected_probs /= expected_probs.sum()
+
+def histogram_cdf(E):
+    """Integral of the piecewise-constant source histogram from E_MIN to E."""
+    E = np.asarray(E, dtype=float)[:, None]
+    return np.sum(source_probs * np.clip(E - source_energies[:-1], 0.0, source_widths), axis=1) / source_total
+
+
+expected_probs = np.diff(histogram_cdf(tally_bin_edges))
+expected_pdf = expected_probs / tally_bin_widths
 
 n_particles = TOTAL_PARTICLES
 observed_counts = tally_mean * n_particles
@@ -213,5 +218,3 @@ with open('results.txt', 'w') as results_file:
 
 if not overall_pass:
     raise SystemExit(1)
-
-

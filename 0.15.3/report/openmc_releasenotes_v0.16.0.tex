@@ -1,0 +1,198 @@
+\section{What's New in 0.16.0}
+
+\subsection*{Summary}
+
+This release of OpenMC introduces many new features, improvements, and bug fixes throughout the codebase. The primary Monte Carlo solver has been expanded with surface-flux tallies, reaction and secondary-particle production filters, source biasing, coupled neutron--photon pulse-height support, a shared secondary-particle bank, and generalized particle identifiers based on PDG numbering.
+
+The random ray solver gains local adjoint sources, temperature and distributed-density feedback, fission-heating tallies, and a weight-window bootstrapping workflow for multigroup cross sections. Depletion and shutdown-dose workflows now support reactivity control, CRAM substeps, multiple R2S meshes, and decay-spectrum source distributions. The Python API also adds dedicated slice and voxel plot classes, native tokamak sources, new mesh utilities, and photon attenuation and energy-absorption data.
+
+\subsection*{Compatibility Notes and Deprecations}
+
+Python 3.11 is no longer supported; OpenMC now requires Python 3.12 or newer and adds support for Python 3.14. The documented minimum build environment is GCC 11.4 and CMake 3.22.
+
+The Python \texttt{ParticleType} interface is now a regular class backed by Particle Data Group (PDG) Monte Carlo numbers rather than an \texttt{IntEnum}. Particle types stored in OpenMC output files now use PDG numbers, and the corresponding C++ factories use function-call syntax such as \texttt{ParticleType::neutron()}.
+
+The \texttt{Plot} compatibility constructor is deprecated. Use \texttt{SlicePlot} for two-dimensional raster plots or \texttt{VoxelPlot} for voxel plots. The \texttt{openmc.lib.id\_map} and \texttt{openmc.lib.property\_map} functions are also deprecated in favor of \texttt{openmc.lib.slice\_data}.
+
+The \texttt{MeshBase.num\_mesh\_cells} property is deprecated in favor of \texttt{MeshBase.n\_elements}. The \texttt{nparticles} and \texttt{temperature\_settings} arguments to \texttt{Model.convert\_to\_multigroup} are deprecated; pass settings such as \texttt{particles} and \texttt{temperature} as keyword arguments instead.
+
+Distributed material, temperature, and density instance lists are now written as XML subelements rather than attributes to support very large models. Existing attribute-based input remains readable.
+
+Photon-induced electrons and positrons are now processed at their birth location. Their energy deposition is attributed to the parent photon in heating tallies.
+
+\subsection*{New Features}
+
+\begin{itemize}
+\item Added reactivity control during coupled transport-depletion calculations (\href{https://github.com/openmc-dev/openmc/pull/2693}{\#2693}).
+\item Added rotation support to MeshFilter (\href{https://github.com/openmc-dev/openmc/pull/3176}{\#3176}).
+\item Added ICRP-74 ambient dose-equivalent coefficients (\href{https://github.com/openmc-dev/openmc/pull/3256}{\#3256}).
+\item Added additional interpolation schemes to openmc.stats.Tabular (\href{https://github.com/openmc-dev/openmc/pull/3413}{\#3413}).
+\item Added ParticleProductionFilter for filtering secondary-particle production by particle type and energy (\href{https://github.com/openmc-dev/openmc/pull/3453}{\#3453}).
+\item Added source-distribution biasing capabilities (\href{https://github.com/openmc-dev/openmc/pull/3460}{\#3460}).
+\item Allowed openmc.stats.CylindricalIndependent to use an arbitrary symmetry axis (\href{https://github.com/openmc-dev/openmc/pull/3474}{\#3474}).
+\item Added SlicePlot and VoxelPlot in place of the legacy Plot interface (\href{https://github.com/openmc-dev/openmc/pull/3528}{\#3528}).
+\item Added angular probability-density evaluation for angle-energy distributions (\href{https://github.com/openmc-dev/openmc/pull/3550}{\#3550}).
+\item Generalized rotational periodic boundary conditions to the x-, y-, and z-axes (\href{https://github.com/openmc-dev/openmc/pull/3591}{\#3591}).
+\item Added VTKHDF output support for unstructured meshes with hexahedral elements (\href{https://github.com/openmc-dev/openmc/pull/3623}{\#3623}).
+\item Allowed nuclides, elements, density, temperature, and volume to be specified in the Material constructor (\href{https://github.com/openmc-dev/openmc/pull/3649}{\#3649}).
+\item Added overlap IDs to Model.id\_map (\href{https://github.com/openmc-dev/openmc/pull/3669}{\#3669}).
+\item Added a command-line option for controlling output verbosity (\href{https://github.com/openmc-dev/openmc/pull/3680}{\#3680}).
+\item Added JEFF-4.0 and JENDL-5 thermal-scattering material names (\href{https://github.com/openmc-dev/openmc/pull/3693}{\#3693}).
+\item Added block restriction for libMesh unstructured-mesh tallies (\href{https://github.com/openmc-dev/openmc/pull/3694}{\#3694}).
+\item Added Material.get\_photon\_contact\_dose\_rate (\href{https://github.com/openmc-dev/openmc/pull/3700}{\#3700}).
+\item Added lethargy-weighted conversion between multigroup flux structures (\href{https://github.com/openmc-dev/openmc/pull/3705}{\#3705}).
+\item Enabled fission-heating tallies in the random ray solver (\href{https://github.com/openmc-dev/openmc/pull/3714}{\#3714}).
+\item Added local adjoint sources for random ray calculations (\href{https://github.com/openmc-dev/openmc/pull/3717}{\#3717}).
+\item Added distributed cell-density support to the random ray solver (\href{https://github.com/openmc-dev/openmc/pull/3720}{\#3720}).
+\item Added optional material bounding boxes to MeshBase.material\_volumes (\href{https://github.com/openmc-dev/openmc/pull/3731}{\#3731}).
+\item Added openmc.examples.random\_ray\_pin\_cell (\href{https://github.com/openmc-dev/openmc/pull/3735}{\#3735}).
+\item Added temperature-feedback support to the random ray solver (\href{https://github.com/openmc-dev/openmc/pull/3737}{\#3737}).
+\item Implemented surface-flux tallies (\href{https://github.com/openmc-dev/openmc/pull/3742}{\#3742}).
+\item Added MeshBase.n\_elements and common bounding-box properties to the mesh protocol (\href{https://github.com/openmc-dev/openmc/pull/3745}{\#3745}).
+\item Added C API bindings for random ray execution and configuration (\href{https://github.com/openmc-dev/openmc/pull/3749}{\#3749}).
+\item Generalized ParticleType using the PDG Monte Carlo numbering scheme (\href{https://github.com/openmc-dev/openmc/pull/3756}{\#3756}).
+\item Added a parameterized C++ constructor for spatial box distributions (\href{https://github.com/openmc-dev/openmc/pull/3760}{\#3760}).
+\item Added truncated normal distributions (\href{https://github.com/openmc-dev/openmc/pull/3761}{\#3761}).
+\item Enabled tracklength tallies of microscopic cross sections in void materials (\href{https://github.com/openmc-dev/openmc/pull/3771}{\#3771}).
+\item Allowed tally scores and filters to be supplied to the Tally constructor (\href{https://github.com/openmc-dev/openmc/pull/3777}{\#3777}).
+\item Added support for mixture distributions to openmc.stats.combine\_distributions (\href{https://github.com/openmc-dev/openmc/pull/3784}{\#3784}).
+\item Added C API bindings for openmc.lib.SolidRayTracePlot (\href{https://github.com/openmc-dev/openmc/pull/3789}{\#3789}).
+\item Added upper and lower interpolation bounds to multigroup cross-section data (\href{https://github.com/openmc-dev/openmc/pull/3803}{\#3803}).
+\item Added a C API and openmc.lib.slice\_data interface for raster slice plots (\href{https://github.com/openmc-dev/openmc/pull/3806}{\#3806}).
+\item Added settings for loading property files and controlling surface-grazing behavior (\href{https://github.com/openmc-dev/openmc/pull/3808}{\#3808}).
+\item Added ReactionFilter for filtering tally events by reaction type (\href{https://github.com/openmc-dev/openmc/pull/3809}{\#3809}).
+\item Added S2 directional sampling to the random ray solver (\href{https://github.com/openmc-dev/openmc/pull/3811}{\#3811}).
+\item Added RegularMesh.get\_indices\_at\_coords (\href{https://github.com/openmc-dev/openmc/pull/3824}{\#3824}).
+\item Allowed MeshBase.from\_domain to accept bounding boxes directly (\href{https://github.com/openmc-dev/openmc/pull/3828}{\#3828}).
+\item Added hybrid-domain tallies to openmc.deplete.get\_microxs\_and\_flux (\href{https://github.com/openmc-dev/openmc/pull/3831}{\#3831}).
+\item Added a setting to disable atomic relaxation (\href{https://github.com/openmc-dev/openmc/pull/3855}{\#3855}).
+\item Added openmc.stats.fusion\_neutron\_spectrum (\href{https://github.com/openmc-dev/openmc/pull/3862}{\#3862}).
+\item Added support for multiple meshes in R2S calculations (\href{https://github.com/openmc-dev/openmc/pull/3860}{\#3860}).
+\item Added a shared secondary-particle bank for load balancing histories across threads and MPI ranks (\href{https://github.com/openmc-dev/openmc/pull/3863}{\#3863}).
+\item Added RectilinearMesh.get\_indices\_at\_coords (\href{https://github.com/openmc-dev/openmc/pull/3876}{\#3876}).
+\item Expanded DAGMC cell material, density, and temperature overrides (\href{https://github.com/openmc-dev/openmc/pull/3888}{\#3888}).
+\item Added from\_bounding\_box constructors to structured mesh classes (\href{https://github.com/openmc-dev/openmc/pull/3903}{\#3903}).
+\item Added optional substeps to CRAM depletion solves (\href{https://github.com/openmc-dev/openmc/pull/3908}{\#3908}).
+\item Extended RegularMesh.volumes to one- and two-dimensional meshes (\href{https://github.com/openmc-dev/openmc/pull/3914}{\#3914}).
+\item Enabled the tracklength estimator for neutron-heating tallies (\href{https://github.com/openmc-dev/openmc/pull/3915}{\#3915}).
+\item Added SphericalMesh.get\_indices\_at\_coords (\href{https://github.com/openmc-dev/openmc/pull/3919}{\#3919}).
+\item Added openmc.stats.DecaySpectrum and integrated it with R2S workflows (\href{https://github.com/openmc-dev/openmc/pull/3930}{\#3930}).
+\item Enabled pulse-height tallies in coupled neutron--photon calculations (\href{https://github.com/openmc-dev/openmc/pull/3937}{\#3937}).
+\item Added a description attribute to Model (\href{https://github.com/openmc-dev/openmc/pull/3956}{\#3956}).
+\item Allowed a depletion chain to provide half-life data to Material.get\_activity (\href{https://github.com/openmc-dev/openmc/pull/3957}{\#3957}).
+\item Added random ray forward-flux storage during adjoint calculations (\href{https://github.com/openmc-dev/openmc/pull/3962}{\#3962}).
+\item Added a weight-window bootstrapping workflow for multigroup cross-section generation (\href{https://github.com/openmc-dev/openmc/pull/3965}{\#3965}).
+\item Added overlap detection to the interactive plotter (\href{https://github.com/openmc-dev/openmc/pull/3969}{\#3969}).
+\item Added TokamakSource for native parametric tokamak source sampling (\href{https://github.com/openmc-dev/openmc/pull/3999}{\#3999}).
+\item Enabled parent-nuclide tally breakdowns in R2S calculations (\href{https://github.com/openmc-dev/openmc/pull/4013}{\#4013}).
+\item Added control over NJOY's damage-energy threshold (\href{https://github.com/openmc-dev/openmc/pull/4022}{\#4022}).
+\item Apply virtual material densities to microscopic tally results (\href{https://github.com/openmc-dev/openmc/pull/4029}{\#4029}).
+\item Added a length multiplier to DAGMCUniverse (\href{https://github.com/openmc-dev/openmc/pull/4033}{\#4033}).
+\item Added elemental photon mass energy-absorption coefficients (\href{https://github.com/openmc-dev/openmc/pull/4039}{\#4039}).
+\item Allow user tallies during R2S neutron transport step (\href{https://github.com/openmc-dev/openmc/pull/4046}{\#4046}).
+\end{itemize}
+
+\subsection*{Bug Fixes and Small Changes}
+
+\begin{itemize}
+\item Corrected type handling and generalized openmc.stats.combine\_distributions (\href{https://github.com/openmc-dev/openmc/pull/3445}{\#3445}).
+\item Replaced the external vectfit dependency with an internal vector-fitting implementation (\href{https://github.com/openmc-dev/openmc/pull/3493}{\#3493}).
+\item Normalized random ray eigenvalue fluxes consistently with Monte Carlo tallies (\href{https://github.com/openmc-dev/openmc/pull/3595}{\#3595}).
+\item Migrated internal sparse data structures to SciPy sparse arrays (\href{https://github.com/openmc-dev/openmc/pull/3613}{\#3613}).
+\item Added Python 3.14 support and raised the minimum supported Python version to 3.12 (\href{https://github.com/openmc-dev/openmc/pull/3642}{\#3642}).
+\item Modernized and made relocatable the installed CMake package configuration (\href{https://github.com/openmc-dev/openmc/pull/3653}{\#3653}).
+\item Restored the DAGMC universe name when exporting XML (\href{https://github.com/openmc-dev/openmc/pull/3657}{\#3657}).
+\item Improved automatic multigroup cross-section generation for random ray models (\href{https://github.com/openmc-dev/openmc/pull/3658}{\#3658}).
+\item Corrected temperature assignment in openmc.model.borated\_water (\href{https://github.com/openmc-dev/openmc/pull/3662}{\#3662}).
+\item Updated the documented minimum build environment to GCC 11.4 and CMake 3.22 (\href{https://github.com/openmc-dev/openmc/pull/3666}{\#3666}).
+\item Fixed DistribcellFilter when applying tally results to a model (\href{https://github.com/openmc-dev/openmc/pull/3667}{\#3667}).
+\item Corrected source-location scaling in plots with non-centimeter axis units (\href{https://github.com/openmc-dev/openmc/pull/3668}{\#3668}).
+\item Limited IFP settings parsing to eigenvalue and fixed-source run modes (\href{https://github.com/openmc-dev/openmc/pull/3673}{\#3673}).
+\item Corrected the HDF5 source-bank structure size (\href{https://github.com/openmc-dev/openmc/pull/3676}{\#3676}).
+\item Reported an error when IFP is used outside eigenvalue mode (\href{https://github.com/openmc-dev/openmc/pull/3681}{\#3681}).
+\item Corrected rotational periodic boundary conditions (\href{https://github.com/openmc-dev/openmc/pull/3692}{\#3692}).
+\item Corrected rectangular-lattice corner crossing behavior (\href{https://github.com/openmc-dev/openmc/pull/3703}{\#3703}).
+\item Ensured DAGMC model files are closed after loading (\href{https://github.com/openmc-dev/openmc/pull/3706}{\#3706}).
+\item Ensured multigroup cross-section HDF5 files are closed after loading (\href{https://github.com/openmc-dev/openmc/pull/3707}{\#3707}).
+\item Corrected subgroup names in multigroup cross-section HDF5 output (\href{https://github.com/openmc-dev/openmc/pull/3708}{\#3708}).
+\item Corrected temperature-list handling in multigroup cross-section libraries (\href{https://github.com/openmc-dev/openmc/pull/3712}{\#3712}).
+\item Accelerated reaction-rate lookup in openmc.deplete.FluxCollapseHelper (\href{https://github.com/openmc-dev/openmc/pull/3724}{\#3724}).
+\item Corrected operator precedence in nested CSG union and intersection expressions (\href{https://github.com/openmc-dev/openmc/pull/3730}{\#3730}).
+\item Preserved material names in depletion results (\href{https://github.com/openmc-dev/openmc/pull/3738}{\#3738}).
+\item Restored compatibility with pandas 3 (\href{https://github.com/openmc-dev/openmc/pull/3743}{\#3743}).
+\item Added warnings when undefined attributes are assigned to Settings (\href{https://github.com/openmc-dev/openmc/pull/3746}{\#3746}).
+\item Fixed plotting models that use multigroup cross sections (\href{https://github.com/openmc-dev/openmc/pull/3748}{\#3748}).
+\item Prevented unstable ground-state Ta180 from being added for natural tantalum (\href{https://github.com/openmc-dev/openmc/pull/3750}{\#3750}).
+\item Resolved conflicts between weight windows and global Russian roulette (\href{https://github.com/openmc-dev/openmc/pull/3751}{\#3751}).
+\item Added approximate neutron velocities when multigroup inverse-velocity data is unavailable (\href{https://github.com/openmc-dev/openmc/pull/3766}{\#3766}).
+\item Parallelized scattering-matrix transposition for adjoint random ray solves (\href{https://github.com/openmc-dev/openmc/pull/3768}{\#3768}).
+\item Removed a variable-length-array compiler extension (\href{https://github.com/openmc-dev/openmc/pull/3769}{\#3769}).
+\item Rejected nonpositive surface IDs (\href{https://github.com/openmc-dev/openmc/pull/3772}{\#3772}).
+\item Corrected length-multiplier use in libMesh methods (\href{https://github.com/openmc-dev/openmc/pull/3773}{\#3773}).
+\item Changed distributed-instance XML data to subelements to support very large instance lists (\href{https://github.com/openmc-dev/openmc/pull/3774}{\#3774}).
+\item Precomputed random ray source-update offsets for improved performance (\href{https://github.com/openmc-dev/openmc/pull/3775}{\#3775}).
+\item Improved radial crossing checks in cylindrical and spherical meshes (\href{https://github.com/openmc-dev/openmc/pull/3792}{\#3792}).
+\item Removed setuptools from runtime dependencies (\href{https://github.com/openmc-dev/openmc/pull/3794}{\#3794}).
+\item Simplified Model.convert\_to\_multigroup setup for DAGMC models (\href{https://github.com/openmc-dev/openmc/pull/3801}{\#3801}).
+\item Prevented None temperature values in automatically generated multigroup data (\href{https://github.com/openmc-dev/openmc/pull/3802}{\#3802}).
+\item Replaced the xtensor and xtl dependencies with internal tensor and view classes (\href{https://github.com/openmc-dev/openmc/pull/3805}{\#3805}).
+\item Enforced positive mesh radii in the Python API (\href{https://github.com/openmc-dev/openmc/pull/3813}{\#3813}).
+\item Extended ray-traced plot data for use by estimators (\href{https://github.com/openmc-dev/openmc/pull/3816}{\#3816}).
+\item Corrected MeshFilter.get\_pandas\_dataframe for non-regular meshes (\href{https://github.com/openmc-dev/openmc/pull/3817}{\#3817}).
+\item Corrected pulse-height scoring when no cell filter is present (\href{https://github.com/openmc-dev/openmc/pull/3821}{\#3821}).
+\item Parallelized external-source sampling and made rejection counters thread-safe (\href{https://github.com/openmc-dev/openmc/pull/3830}{\#3830}).
+\item Improved depletion performance for models with transfer rates (\href{https://github.com/openmc-dev/openmc/pull/3839}{\#3839}).
+\item Corrected surface-normal determination in solid ray-traced plots (\href{https://github.com/openmc-dev/openmc/pull/3846}{\#3846}).
+\item Corrected parsing of cell data in the Python API (\href{https://github.com/openmc-dev/openmc/pull/3848}{\#3848}).
+\item Avoided numerical cancellation in rectangular-lattice distance calculations at large pitch (\href{https://github.com/openmc-dev/openmc/pull/3853}{\#3853}).
+\item Closed redirected standard-output file descriptors after use (\href{https://github.com/openmc-dev/openmc/pull/3864}{\#3864}).
+\item Allowed openmc.deplete.StepResult.get\_material to accept integer IDs (\href{https://github.com/openmc-dev/openmc/pull/3872}{\#3872}).
+\item Allowed sequences of group boundaries in Model.convert\_to\_multigroup (\href{https://github.com/openmc-dev/openmc/pull/3873}{\#3873}).
+\item Clipped small negative atom densities produced by CRAM (\href{https://github.com/openmc-dev/openmc/pull/3879}{\#3879}).
+\item Corrected surface-source particle counts under MPI (\href{https://github.com/openmc-dev/openmc/pull/3901}{\#3901}).
+\item Removed self-loops from spontaneous-fission decay modes (\href{https://github.com/openmc-dev/openmc/pull/3907}{\#3907}).
+\item Fixed an MPI hang during depletion calculations (\href{https://github.com/openmc-dev/openmc/pull/3910}{\#3910}).
+\item Added per-cubic-meter units to material activity and decay-heat methods (\href{https://github.com/openmc-dev/openmc/pull/3912}{\#3912}).
+\item Allowed openmc.data.endf.Material objects in nuclear-data from\_endf methods (\href{https://github.com/openmc-dev/openmc/pull/3932}{\#3932}).
+\item Reevaluated geometry after close collisions that follow a surface crossing (\href{https://github.com/openmc-dev/openmc/pull/3933}{\#3933}).
+\item Corrected virtual-surface crossing behavior (\href{https://github.com/openmc-dev/openmc/pull/3934}{\#3934}).
+\item Added missing volume checks to material activity and decay-heat calculations (\href{https://github.com/openmc-dev/openmc/pull/3939}{\#3939}).
+\item Reported a missing value for the --threads command-line option (\href{https://github.com/openmc-dev/openmc/pull/3940}{\#3940}).
+\item Guarded average-molar-mass calculations and validated depletion inputs (\href{https://github.com/openmc-dev/openmc/pull/3941}{\#3941}).
+\item Corrected an undefined scattering variable in multigroup library generation (\href{https://github.com/openmc-dev/openmc/pull/3943}{\#3943}).
+\item Corrected collision-track output for photon transport (\href{https://github.com/openmc-dev/openmc/pull/3946}{\#3946}).
+\item Corrected directional index lookup for regular meshes (\href{https://github.com/openmc-dev/openmc/pull/3948}{\#3948}).
+\item Avoided inconsistent sparse data on summed D1S tallies (\href{https://github.com/openmc-dev/openmc/pull/3949}{\#3949}).
+\item Preserved collision counts when particles are split (\href{https://github.com/openmc-dev/openmc/pull/3958}{\#3958}).
+\item Enabled external source rates with transfer rates that specify destination materials (\href{https://github.com/openmc-dev/openmc/pull/3959}{\#3959}).
+\item Prevented 32-bit overflow in tally indexing and weight-window generation (\href{https://github.com/openmc-dev/openmc/pull/3960}{\#3960}).
+\item Updated libMesh node access to non-deprecated methods (\href{https://github.com/openmc-dev/openmc/pull/3963}{\#3963}).
+\item Corrected several independent-operator depletion issues (\href{https://github.com/openmc-dev/openmc/pull/3977}{\#3977}).
+\item Restored compatibility with NumPy 2.5 (\href{https://github.com/openmc-dev/openmc/pull/3981}{\#3981}).
+\item Preserved material names and distinguished same-named materials during multigroup conversion (\href{https://github.com/openmc-dev/openmc/pull/3984}{\#3984}).
+\item Loaded photon cross sections when a file source contains photons (\href{https://github.com/openmc-dev/openmc/pull/3988}{\#3988}).
+\item Disabled weight-window processing for nonpositive lower bounds (\href{https://github.com/openmc-dev/openmc/pull/3990}{\#3990}).
+\item Made openmc.deplete.R2SManager output handling consistent (\href{https://github.com/openmc-dev/openmc/pull/3994}{\#3994}).
+\item Fixed compilation with GCC 16 and newer fmt versions (\href{https://github.com/openmc-dev/openmc/pull/4000}{\#4000}).
+\item Corrected plotting of distributed cell densities by instance (\href{https://github.com/openmc-dev/openmc/pull/4006}{\#4006}).
+\item Enabled weight windows automatically when a weight-window file is specified (\href{https://github.com/openmc-dev/openmc/pull/4007}{\#4007}).
+\item Normalized particle direction after periodic crossings (\href{https://github.com/openmc-dev/openmc/pull/4015}{\#4015}).
+\item Reset cached filter matches correctly during pulse-height scoring (\href{https://github.com/openmc-dev/openmc/pull/4019}{\#4019}).
+\item Avoided accessing atomic-relaxation maps when no relaxation data is present (\href{https://github.com/openmc-dev/openmc/pull/4020}{\#4020}).
+\item Added partial-current labels for MeshSurfaceFilter (\href{https://github.com/openmc-dev/openmc/pull/4021}{\#4021}).
+\item Corrected M\_PI availability on affected compilers (\href{https://github.com/openmc-dev/openmc/pull/4023}{\#4023}).
+\item Determined surface-source starting half-spaces from particle direction (\href{https://github.com/openmc-dev/openmc/pull/4024}{\#4024}).
+\item Optimized depletion-chain loading and material activity calculations (\href{https://github.com/openmc-dev/openmc/pull/4025}{\#4025}).
+\item Corrected sparse storage of multidimensional tally results (\href{https://github.com/openmc-dev/openmc/pull/4030}{\#4030}).
+\item Resolved relative input paths against the XML file that contains them (\href{https://github.com/openmc-dev/openmc/pull/4031}{\#4031}).
+\item Corrected Compton-shell selection and Doppler broadening (\href{https://github.com/openmc-dev/openmc/pull/4036}{\#4036}).
+\item Fixed MPI tally reductions with counts larger than INT\_MAX (\href{https://github.com/openmc-dev/openmc/pull/4037}{\#4037}).
+\item Limited unstructured-mesh Exodus output to one MPI rank (\href{https://github.com/openmc-dev/openmc/pull/4038}{\#4038}).
+\item Processed photon-induced electrons and positrons at their birth location and attributed their heating to the parent photon (\href{https://github.com/openmc-dev/openmc/pull/4040}{\#4040}).
+\item Fix use of invalidated iterators in Region constructor (\href{https://github.com/openmc-dev/openmc/pull/4047}{\#4047}).
+\item Use \&\& instead of the alternative token 'and' in mesh.h (\href{https://github.com/openmc-dev/openmc/pull/4048}{\#4048}).
+\item Don't name class members in OpenMP reduction clauses (\href{https://github.com/openmc-dev/openmc/pull/4049}{\#4049}).
+\item Give run\_mode and rel\_max\_lost\_particles C linkage (\href{https://github.com/openmc-dev/openmc/pull/4050}{\#4050}).
+\item Resolve input file paths with std::filesystem (\href{https://github.com/openmc-dev/openmc/pull/4051}{\#4051}).
+\item Add missing include in event.h (\href{https://github.com/openmc-dev/openmc/pull/4052}{\#4052}).
+\end{itemize}

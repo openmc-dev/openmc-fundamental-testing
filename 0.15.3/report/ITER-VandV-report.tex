@@ -33,13 +33,13 @@
 \affil[3]{Proxima Fusion}
 
 \date{
-\textbf{Code Supplier:} Authors of report on behalf of: OpenMC Development Community/OpenMC Project \\
+\textbf{Code Supplier:} Authors of report on behalf of the OpenMC project\\ %: OpenMC Project \\
 % \textbf{Independent Validator:} TBD \\
 \vspace{0.5em}
 \textbf{OpenMC version:} v0.15.3\\
 % Git hash: 27e38e894697bb32a1dac7848d2618818b6b8daf\\
 \vspace{0.5em}
-\textbf{Qualification run date:} 2026-10-01
+\textbf{Qualification run date:} 2026-12-30
 }
 
 \begin{document}
@@ -85,7 +85,7 @@ Version & v0.15.3 \\
 Git commit & 27e38e894697bb32a1dac7848d2618818b6b8daf \\
 Execution mode & Fixed source Monte Carlo \\
 Particles & Neutrons, photons \\
-Nuclear data & ENDF/B-VIII.0 \\
+Nuclear data & FENDL-3.2c \\
 \bottomrule
 \end{longtable}
 
@@ -118,11 +118,11 @@ or visualized online using the \href{https://github.com/JADE-V-V/JADE-WEB-APP}{W
   
   7.2.1.2.1 & Nuclear heat & \textbf{ Test not run } \\
   
-  7.2.1.2.2 & Tritium Production Rate & \textbf{ PASS } \\
+  7.2.1.2.2 & Tritium Production Rate & \textbf{ FAIL } \\
   
   7.2.1.2.3 & Dose & \textbf{ Test not run } \\
   
-  7.2.1.2.4 & Helium production rate & \textbf{ Test not run } \\
+  7.2.1.2.4 & Helium production rate & \textbf{ FAIL } \\
   
   7.2.1.2.5 & DPA & \textbf{ Test not run } \\
   
@@ -162,9 +162,11 @@ Appendix \ref{detailedresults} and archived as objective evidence in the above m
 
 \section{Conclusion}
 
-Based on the verification and validation activities documented in this report,
-\textbf{OpenMC version v0.15.3} is in our opinion considered suitable for use in
-ITER radiation transport calculations within the scope defined in ITER\_D\_VP6DJL v2.1. 
+
+Qualification of \textbf{OpenMC version v0.15.3} for ITER radiation transport
+calculations has not been established. All required tests must be completed and pass
+before a positive qualification conclusion can be drawn.
+
 
 \appendix
 

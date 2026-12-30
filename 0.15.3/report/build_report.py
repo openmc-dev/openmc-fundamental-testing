@@ -37,12 +37,12 @@ def read_result(file_path):
 # Data that normally comes from tests
 # -----------------------------
 data = {
-    "cs_name": "OpenMC Development Community/OpenMC Project",
+    "cs_name": "OpenMC Project",
     "iv_name": "TBD",
     "openmc": {
         "version": version,
         "git_hash": sha,
-        "nuclear_data": "ENDF/B-VIII.0"
+        "nuclear_data": "FENDL-3.2c"
     },
     "run": {
         "date": date.today().isoformat()
