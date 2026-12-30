@@ -1,0 +1,19 @@
+STATISTICAL ERROR TEST CHECKLIST
+--------------------------------------------------------------------------------
+Histories + both methods                   : PASS
+  Ns=[10000, 100000, 1000000], n_real increasing=True
+Error trend decreases with N               : PASS
+  analog=[0.6580131417742353, 0.5233145669727022, 0.36652548131133655]
+ fwcadis=[0.36856564385096574, 0.26469809716652115, 0.17226960981778064]
+VR error lower at same N                   : PASS
+  FW<Analog per N=[True, True, True]
+FW-CADIS VOV available + convergent        : PASS
+  median VOV=[0.0995542240285772, 0.02230029244735567, 0.0022355978126676708]
+Expected mean/variance/VOV behavior        : PASS
+  mean_change_A=[0.15300842361756992, 0.03402008814386229]
+  mean_change_F=[0.02103155607837013, 0.005256322510209157]
+ var_med_A=[0.010341110686756503, 0.009594243380434344, 0.0009189886056058606]
+ var_med_F=[0.000580997812122005, 0.00015425400181302715, 1.5285318177104726e-05]
+ tol=1.3
+--------------------------------------------------------------------------------
+OVERALL VERDICT: PASS

@@ -1,0 +1,11 @@
+{
+  "openmc_version": "0.16.0",
+  "executable": "/home/bor/anaconda3/envs/openmc-fundamental-testing/bin/openmc",
+  "executable_version": "0.16.0",
+  "python_version": "3.12.16",
+  "cross_sections": "/home/bor/xs/openmc/fendl-3.2c-hdf5/cross_sections.xml",
+  "test": "fundamental_testing/7224_ss/1",
+  "status": "PASS",
+  "exit_code": 0,
+  "date": "2026-12-30T14:41:00.982325+00:00"
+}

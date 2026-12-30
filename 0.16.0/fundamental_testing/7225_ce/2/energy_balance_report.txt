@@ -1,0 +1,6 @@
+A (source): 1.0000 MeV
+B (heating): 0.4782 MeV
+C (leakage): 0.6212 MeV
+D = B + C - A: +0.0993 MeV
+Capture Q estimate: +0.1101 MeV
+Difference: -0.0107 MeV
