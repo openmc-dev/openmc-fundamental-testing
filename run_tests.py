@@ -16,7 +16,7 @@ SOURCE_ROOT = ROOT / '0.15.3'
 OUTPUT_ROOT = ROOT / OPENMC_VERSION
 TESTS = tuple(sorted(
     script.parent.relative_to(SOURCE_ROOT).as_posix()
-    for script in SOURCE_ROOT.glob('fundamental_testing/**/run_test.py')
+    for script in SOURCE_ROOT.glob('**/**/run_test.py')
 ))
 INPUTS = {
     'fundamental_testing/7222_seww': ('model.xml',),

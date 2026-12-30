@@ -73,6 +73,7 @@ rr_model.convert_to_multigroup(
 
 # %%
 rr_model.convert_to_random_ray()
+
 rr_model.settings.random_ray['distance_inactive'] = 0.0
 rr_model.settings.random_ray['distance_active'] = 250.0
 rr_model.settings.particles = 1000

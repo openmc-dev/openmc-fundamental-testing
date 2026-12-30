@@ -85,7 +85,7 @@
     <batches>100</batches>
     <source type="independent" strength="1.0" particle="neutron">
       <space type="point">
-        <parameters>0.0 0.0 0.0</parameters>
+        <parameters>0.0 -0.0001 0.0</parameters>
       </space>
       <energy type="discrete">
         <parameters>14100000.0 1.0</parameters>
